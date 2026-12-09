@@ -4,8 +4,11 @@ import {
   ArrowRight,
   BookOpen,
   Droplets,
+  ExternalLink,
+  FileText,
   Leaf,
   MessageSquare,
+  PlayCircle,
   Users,
 } from "lucide-react"
 import { buildTitle, SITE_URL } from "@/lib/seo"
@@ -18,6 +21,14 @@ type Topic = {
   status: string
   updated: string
   icon: string
+  links?: { label?: string; url?: string }[]
+}
+
+// Pick an icon from the link's address: video sites, PDFs, or anything else.
+function linkIcon(url: string) {
+  if (/youtube\.com|youtu\.be|vimeo\.com/i.test(url)) return PlayCircle
+  if (/\.pdf($|\?)/i.test(url)) return FileText
+  return ExternalLink
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -98,9 +109,30 @@ export default async function CurrentTopicsPage() {
                 </div>
                 <h3 className="text-xl font-bold group-hover:text-primary">{topic.title}</h3>
                 <p className="mt-3 flex-1 text-muted-foreground">{topic.description}</p>
+                {topic.links?.some((link) => link.url) && (
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {topic.links
+                      .filter((link): link is { label?: string; url: string } => !!link.url)
+                      .map((link) => {
+                        const LinkIcon = linkIcon(link.url)
+                        return (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-md border border-primary/30 px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+                          >
+                            <LinkIcon className="h-4 w-4" aria-hidden="true" />
+                            {link.label || "Open link"}
+                          </a>
+                        )
+                      })}
+                  </div>
+                )}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                   <div className="flex flex-wrap gap-2">
-                    {topic.categories.map((category) => (
+                    {(topic.categories || []).map((category) => (
                       <span
                         key={category}
                         className="rounded-full border px-2.5 py-1 text-xs font-medium text-muted-foreground"

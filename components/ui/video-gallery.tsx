@@ -131,6 +131,9 @@ export default function VideoGallery({
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr">
           {(showAll ? videos : videos.slice(0, 6)).map((video, index) => {
             const key = `video-${index}`
+            // Drive's player can't be started by this page (no autoplay), so Drive
+            // videos show the player straight away: one click on its play icon.
+            const isDrive = !!video.videoUrl && isGoogleDriveUrl(video.videoUrl)
             return (
               <div
                 key={index}
@@ -139,7 +142,7 @@ export default function VideoGallery({
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-secondary/5 opacity-0 group-hover:opacity-100 transition-all duration-500" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="relative h-48 w-full overflow-hidden flex-shrink-0">
-                    {video.videoUrl && playingVideos[key] ? (
+                    {video.videoUrl && (playingVideos[key] || isDrive) ? (
                       <div className="w-full h-full">
                         {video.videoUrl.includes("youtube.com") ||
                         video.videoUrl.includes("youtu.be") ? (
@@ -162,33 +165,17 @@ export default function VideoGallery({
                             allow="autoplay; fullscreen; picture-in-picture"
                             allowFullScreen
                           />
-                        ) : isGoogleDriveUrl(video.videoUrl) ? (
-                          <div className="relative w-full h-full">
-                            <iframe
-                              ref={(el) => setVideoRef(key, el)}
-                              src={getGoogleDriveEmbedUrl(video.videoUrl)}
-                              title={video.title}
-                              className="w-full h-full"
-                              frameBorder="0"
-                              allow="autoplay; fullscreen"
-                              allowFullScreen
-                            />
-                            <div className="absolute inset-0 bg-muted/80 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-300">
-                              <div className="text-center p-4">
-                                <p className="text-sm text-muted-foreground mb-2">
-                                  Video may require proper sharing permissions
-                                </p>
-                                <a
-                                  href={video.videoUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-xs text-primary hover:underline"
-                                >
-                                  Open in Google Drive
-                                </a>
-                              </div>
-                            </div>
-                          </div>
+                        ) : isDrive ? (
+                          <iframe
+                            ref={(el) => setVideoRef(key, el)}
+                            src={getGoogleDriveEmbedUrl(video.videoUrl)}
+                            title={video.title}
+                            className="w-full h-full"
+                            frameBorder="0"
+                            loading="lazy"
+                            allow="autoplay; fullscreen"
+                            allowFullScreen
+                          />
                         ) : (
                           <video
                             ref={(el) => setVideoRef(key, el)}
@@ -338,7 +325,7 @@ export default function VideoGallery({
                     <div className="flex-grow"></div>
 
                     <div className="flex justify-center mt-4">
-                      {video.videoUrl && (
+                      {video.videoUrl && !isDrive && (
                         <Button
                           variant="outline"
                           size="sm"

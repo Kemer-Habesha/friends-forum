@@ -422,7 +422,11 @@ export const currentTopicsPageQuery = `*[_type == "currentTopicsPage"][0] {
     categories,
     status,
     updated,
-    icon
+    icon,
+    links[] {
+      label,
+      url
+    }
   },
   cta {
     title,
